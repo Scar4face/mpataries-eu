@@ -1,5 +1,5 @@
 #!/bin/bash
-# Τρέχει στον server του GitHub σε κάθε αλλαγή και κάθε ώρα: εφαρμόζει αλλαγές, δοκιμάζει, δημοσιεύει τη σελίδα, ελέγχει τιμές.
+# Τρέχει στον server του GitHub σε κάθε αλλαγή και κάθε 45 λεπτά: εφαρμόζει αλλαγές, δοκιμάζει, δημοσιεύει τη σελίδα, ελέγχει τιμές.
 { set -uo pipefail
 export TZ=Europe/Athens; BAD=0
 URL="https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git"
@@ -7,6 +7,17 @@ export GIT_AUTHOR_NAME="mpataries-eu" GIT_AUTHOR_EMAIL="41898282+github-actions[
 
 # Βγάζει έναν φάκελο ως μοναδική έκδοση ενός κλάδου, ώστε το αποθετήριο να μη φουσκώνει
 publish() { (cd "$1" && rm -rf .git && git init -q -b "$2" && git add -A && git commit -qm "$3" && for i in 1 2 3; do git push -qf "$URL" "$2" && exit 0; sleep 5; done; exit 1); }
+
+# Τα δεδομένα που έχουμε, και πόσα λεπτά πέρασαν από τον τελευταίο έλεγχο
+rm -rf /tmp/data; git clone -q --depth 1 -b data "$URL" /tmp/data 2>/dev/null || mkdir -p /tmp/data
+AGE=$(node -p "let n = 9999; try { n = Math.floor((Date.now() - JSON.parse(require('fs').readFileSync('/tmp/data/state.json', 'utf8')).at) / 60000) } catch (e) { } n")
+# Μια αλλαγή που περιμένει περνά ακόμα κι αν το ξεκίνημα ήρθε από το χρονόμετρο
+if [ "${WHY:-}" = "schedule" ] && [ -n "$(git ls-files updates)" ]; then export WHY=push; fi
+if [ "${WHY:-}" = "schedule" ] && [ "$AGE" -lt 35 ]; then echo "Έγινε έλεγχος πριν $AGE λεπτά, δεν χρειάζεται ακόμα."; exit 0; fi
+
+# Ο επόμενος έλεγχος: το timer.yml περιμένει 45 λεπτά και ξαναξεκινά αυτόν εδώ. Μπαίνει από την αρχή, ώστε να έρθει ακόμα κι αν κάτι σπάσει πιο κάτω.
+# Κάθε καινούργιο χρονόμετρο ακυρώνει το προηγούμενο. Αν κάποτε κοπεί η αλυσίδα, την ξαναπιάνει το πρόγραμμα (schedule) του check.yml.
+gh workflow run timer.yml -R "$REPO" --ref main || echo "::warning::Δεν ξεκίνησε το χρονόμετρο για τον επόμενο έλεγχο"
 
 # 0. Εργασίες που γίνονται μία φορά
 if [ "${WHY:-}" != "schedule" ] && [ -f cloud/once.sh ]; then . cloud/once.sh; fi
@@ -31,7 +42,6 @@ if [ $BAD = 0 ]; then
 fi
 
 # 3. Τιμές, κουπόνια, νέες μπαταρίες και νέα καταστήματα
-rm -rf /tmp/data; git clone -q --depth 1 -b data "$URL" /tmp/data 2>/dev/null || mkdir -p /tmp/data
 node cloud/run.js /tmp/data && [ -s /tmp/data/state.json ] && publish /tmp/data data "Τιμές" || echo "::warning::Ο έλεγχος τιμών δεν ολοκληρώθηκε"
 
 # 4. Το GitHub σταματά το πρόγραμμα αν δεν κουνηθεί τίποτα για 60 ημέρες

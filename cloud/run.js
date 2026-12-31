@@ -1,4 +1,4 @@
-/* Ο ωριαίος έλεγχος. Τρέχει την ίδια μηχανή με την εφαρμογή και γράφει ό,τι βρήκε στο state.json, από όπου το διαβάζουν το web και το κινητό.
+/* Ο έλεγχος του server. Τρέχει την ίδια μηχανή με την εφαρμογή και γράφει ό,τι βρήκε στο state.json, από όπου το διαβάζουν το web και το κινητό.
    node cloud/run.js <φάκελος δεδομένων> */
 process.env.TZ = 'Europe/Athens';
 const fs = require('fs'), path = require('path'), A = path.join(__dirname, '..', 'assets'), dir = process.argv[2] || 'data', F = path.join(dir, 'state.json');
@@ -9,8 +9,6 @@ E.only = s => s.type !== 'shopify' || !!s.klip;
 function seed() { const s = fs.readFileSync(A + '/seed.js', 'utf8'); return JSON.parse(s.slice(s.indexOf('{'), s.lastIndexOf('}') + 1)); }
 (async () => {
   let st = null; try { st = E.importCloud(JSON.parse(fs.readFileSync(F, 'utf8'))); } catch (e) { }
-  /* Το GitHub ξεκινά τις προγραμματισμένες εργασίες όποτε προλάβει. Ζητάμε τρεις την ώρα και κρατάμε μία. */
-  if (st && process.env.WHY === 'schedule' && Date.now() - st.lastRefresh < 40 * 60000) { console.log('Έγινε έλεγχος πριν ' + Math.round((Date.now() - st.lastRefresh) / 60000) + ' λεπτά, δεν χρειάζεται ακόμα.'); return; }
   if (!st) { st = seed(); console.log('Πρώτη φορά: ξεκινώ από τις τιμές της έρευνας.'); }
   st.settings = { zip: '61100' };
   const n0 = (st.log || []).length, res = await E.refresh(st, { mode: process.env.WHY === 'schedule' ? 'bg' : 'all' }), out = [];
