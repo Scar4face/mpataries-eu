@@ -95,7 +95,7 @@ a.btn{text-decoration:none}
 .dim .rp{opacity:.55}.dim .price b{color:var(--soft)}
 .grp{background:var(--bg);padding:20px 16px 8px;font-weight:700;color:var(--soft);font-size:15px}
 .foot{padding:18px 16px 6px;color:var(--soft);font-size:14px}
-.link{color:var(--main);font-weight:650;min-height:44px;display:inline-flex;align-items:center;font-size:15px}
+.link{color:var(--main);font-weight:650;min-height:44px;display:inline-flex;align-items:center;font-size:15px}.st .link{margin-right:20px}
 .empty{display:grid;justify-items:center;gap:14px;text-align:center;padding:64px 34px;color:var(--soft)}
 .empty .ic{width:54px;height:54px;stroke-width:1.3}
 

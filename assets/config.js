@@ -3,15 +3,12 @@ window.CONFIG = {
   site: 'https://scar4face.github.io/mpataries-eu/',
   data: 'https://raw.githubusercontent.com/Scar4face/mpataries-eu/data/state.json',
   data2: 'https://cdn.jsdelivr.net/gh/Scar4face/mpataries-eu@data/state.json',
-  /* Μέτρημα επισκέψεων: μικρά αρχεία του φακέλου c, που τα σερβίρει το jsDelivr και κρατά μόνο πόσες φορές ζητήθηκαν */
+  /* Ανώνυμα στατιστικά της σελίδας */
   count: 'https://cdn.jsdelivr.net/gh/Scar4face/mpataries-eu@main/c/',
-  stats: 'https://data.jsdelivr.com/v1/stats/packages/gh/Scar4face/mpataries-eu@main/files?period=month&limit=100',
-  since: '2026-12-31',
   repo: 'https://github.com/Scar4face/mpataries-eu'
 };
 /* Τι άλλαξε σε κάθε ενημέρωση, νεότερα πρώτα. Εμφανίζεται μία φορά μετά την ενημέρωση και στις ρυθμίσεις. */
 window.CHANGES = [
-  { d: '2026-12-31', t: 'Η σελίδα στο web μετρά ανώνυμα πόσοι την ανοίγουν. Κλείνει από τις ρυθμίσεις.' },
   { d: '2026-12-31', t: 'Ο καθένας βάζει τον δικό του Τ.Κ. και βλέπει τελική τιμή για όλη την Ελλάδα.' },
   { d: '2026-12-31', t: 'Νέα ρύθμιση «Το inverter σου»: τα σχόλια για τα αμπέρ προσαρμόζονται στη δική του ισχύ.' },
   { d: '2026-12-31', t: 'Διακόπτης στις ρυθμίσεις για τα καταστήματα που δεν έχουμε ελέγξει.' },
