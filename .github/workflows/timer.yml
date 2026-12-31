@@ -1,0 +1,20 @@
+name: Χρονόμετρο
+# Περιμένει 45 λεπτά και ξεκινά τον επόμενο έλεγχο τιμών (check.yml), που με τη σειρά του ξαναβάζει το χρονόμετρο.
+# Την αναμονή την κρατά το environment «timer» (Settings, Environments, Wait timer), χωρίς να απασχολεί μηχάνημα.
+on:
+  workflow_dispatch:
+permissions:
+  actions: write
+concurrency:
+  group: timer
+  cancel-in-progress: true
+jobs:
+  next:
+    runs-on: ubuntu-latest
+    environment: timer
+    timeout-minutes: 5
+    steps:
+      - name: Ξεκινά ο επόμενος έλεγχος
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run check.yml -R "$GITHUB_REPOSITORY" --ref main -f why=schedule
