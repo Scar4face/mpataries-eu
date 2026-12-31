@@ -23,6 +23,7 @@ if (NV) {
   B.sleep = function (ms) { return new Promise(function (ok) { var id = ++seq; wait[id] = { ok: ok, no: ok, t: 0, z: 1 }; NV.sleep(id, ms); }); };
   window.__wake = function (id) { var w = wait[id]; if (w) { delete wait[id]; w.ok(); } };
   B.get = function (n) { return NV.load(n); }; B.put = function (t) { NV.save('state.json', t); };
+  B.count = B.own = function () { };
   NAMES.forEach(function (n) { B[n] = function () { try { return NV[n === 'notify' ? 'notice' : n].apply(NV, arguments); } catch (e) { return null; } }; });
 } else {
   /* ---------- web ---------- */
@@ -51,6 +52,9 @@ if (NV) {
     if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(function (r) { return r.showNotification(x.title, o); }).catch(plain); else plain();
   };
   B.reload = function () { location.reload(); };
+  /* Ανώνυμο μέτρημα: ζητά ένα μικρό αρχείο και τίποτε άλλο. Χωρίς cookies, και δεν γράφει τίποτα στη συσκευή εκτός αν το κλείσεις. */
+  B.own = function (v) { try { if (v === true) localStorage.setItem(KEY + '-own', '1'); if (v === false) localStorage.removeItem(KEY + '-own'); return localStorage.getItem(KEY + '-own') === '1'; } catch (e) { return false; } };
+  var sent = {}; B.count = function (n) { if (!C.count || sent[n] || B.own() || navigator.globalPrivacyControl) return; sent[n] = 1; try { fetch(C.count + n + '.txt', { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true }).catch(function () { }); } catch (e) { } };
   B.info = function () { return '{"version":"web"}'; };
   B.busy = B.schedule = B.appSettings = function () { };
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); B.prompt = e; if (window.App) window.App.canInstall(); });

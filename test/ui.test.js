@@ -38,6 +38,6 @@ const over=p=>p.evaluate(()=>{const o=[];document.querySelectorAll('.scr:not([hi
   // κινητό που βάζει την εφαρμογή πρώτη φορά
   const g=await ui({delay:1});await ready(g.pg);await g.pg.waitForTimeout(300);T('πρώτη εγκατάσταση: ζητά Τ.Κ.',await g.pg.isVisible('.hi')&&/Βάλε Τ.Κ./.test(await g.pg.textContent('.loc')));await g.pg.fill('#hi-z','71201');await g.pg.click('.hi .btn');await g.pg.waitForTimeout(200);T('και τον κρατά',/Ηράκλειο 71201/.test(await g.pg.textContent('.loc'))&&!g.errs.length,g.errs);await g.end();
   // μικρή οθόνη
-  const m=await ui({w:340,h:700,delay:1});await ready(m.pg);await m.pg.waitForTimeout(300);T('χωράει σε στενή οθόνη',(await over(m.pg)).length===0,await over(m.pg));await m.shot('small');await m.end();
+  const m=await ui({w:340,h:700,delay:1});await ready(m.pg);await m.pg.waitForTimeout(300);T('χωράει σε στενή οθόνη',(await over(m.pg)).length===0,await over(m.pg));await m.shot('small');await m.pg.waitForTimeout(2600);T('το κινητό δεν μετριέται',m.M.log.length>0&&!m.M.log.some(x=>/\/c\/|data\.jsdelivr/.test(x)));await m.end();
   console.log('\n'+ok+' σωστά, '+bad+' λάθος');process.exit(bad?1:0);
 })().catch(e=>{console.log('ΣΦΑΛΜΑ',e);process.exit(1)});
