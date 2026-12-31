@@ -5,6 +5,11 @@ on:
   schedule:
     - cron: '7,27,47 * * * *'
   workflow_dispatch:
+    inputs:
+      why:
+        description: Το συμπληρώνει το χρονόμετρο, άφησέ το κενό
+        required: false
+        default: ''
 permissions:
   contents: write
   actions: write
@@ -18,7 +23,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
-      WHY: ${{ github.event_name }}
+      WHY: ${{ inputs.why || github.event_name }}
     steps:
       - name: Έλεγχος και δημοσίευση
         run: |
