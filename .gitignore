@@ -1,0 +1,6 @@
+*.p12
+*.pass
+NOTES.md
+node_modules/
+assets/version.js
+assets/version.txt
