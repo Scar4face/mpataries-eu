@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const A = path.join(__dirname, '..', 'assets'), out = process.argv[2], prevF = process.argv[3];
 const sha = d => crypto.createHash('sha256').update(d).digest('hex');
-const names = fs.readdirSync(A).filter(n => /^[a-z0-9-]+\.(html|js|css|woff2|txt|png|webmanifest)$/.test(n) && n !== 'version.js' && n !== 'version.txt' && !/^stats\./.test(n)).sort();
+const names = fs.readdirSync(A).filter(n => /^[a-z0-9-]+\.(html|js|css|woff2|txt|png|webmanifest)$/.test(n) && n !== 'version.js' && n !== 'version.txt').sort();
 const src = {}; names.forEach(n => { src[n] = fs.readFileSync(path.join(A, n)); });
 const h = sha(names.map(n => n + ':' + sha(src[n])).join('\n')).slice(0, 16);
 let prev = null; try { prev = JSON.parse(fs.readFileSync(prevF, 'utf8')); } catch (e) { }

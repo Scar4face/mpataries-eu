@@ -262,7 +262,7 @@ function locSheet() { openSheet('Πού θα έρθει η μπαταρία', [h
 function setUrl(id) { if (!B.web) return; try { if (history.state && history.state.d) history.replaceState({ d: id }, '', '#' + encodeURIComponent(id)); else history.pushState({ d: id }, '', '#' + encodeURIComponent(id)); } catch (e) { } }
 function openDetail(id, pop) {
   if (!st.items[id]) return; if (!sheet.hidden) closeSheet(); if (!pop) setUrl(id); ui.id = id; ui.open = {}; ui.one = {}; det.hidden = false; det.replaceChildren(); detail(); det.querySelector('.dsc').scrollTop = 0; app.classList.add('indetail');
-  var it = st.items[id], v = E.view(st, it, E.shopById(st, it.shop)); E.enrich(st, id).then(function (ok) { if (ok) { save(); soon(); } }).catch(function () { });
+  var it = st.items[id], sh = E.shopById(st, it.shop), v = E.view(st, it, sh); if (B.web) B.count('mpataria/' + id, 'Είδαν: ' + it.name + (it.name.indexOf(sh.name) < 0 ? ' (' + sh.name + ')' : ''), 1); E.enrich(st, id).then(function (ok) { if (ok) { save(); soon(); } }).catch(function () { });
   if (it.stock && E.canCheck(E.shopById(st, it.shop)) && (v.state !== 'cart' || E.now() - v.at > 30 * 60000)) checkOne(id, true); if (wide() && ui.tab === 'list') list();
 }
 function closeDetail(pop) { if (B.web && pop !== true && history.state && history.state.d) { history.back(); return; } ui.id = null; det.hidden = true; det.replaceChildren(); app.classList.remove('indetail'); draw(); }
@@ -313,7 +313,7 @@ function detail(keep) {
       sec('pay', 'card', 'Τρόποι πληρωμής', (rec.pay && rec.pay.length ? rec.pay : shop.pay || []).slice(0, 4).map(function (x) { return E.PAYLABEL[x]; }).join(', '), function () { return payBody(shop, rec); }),
       sec('watch', 'bell', 'Παρακολούθηση', w.on ? (w.target ? 'Στόχος ' + E.eur(w.target, 0) : 'Ενεργή, για κάθε πτώση') : 'Κλειστή', function () { return watchBody(it, v, w); })));
   var next = [h('header', { cls: 'dtop' }, h('button', { cls: 'icb', 'aria-label': 'Πίσω', click: closeDetail }, ic('back')), h('span', null, shop.name), h('button', { cls: 'icb watch' + (w.on ? ' on' : ''), 'aria-pressed': w.on ? 'true' : 'false', 'aria-label': 'Παρακολούθηση τιμής', click: function () { setWatch(it, v, !w.on); } }, ic('bell'))), body,
-    h('div', { cls: 'act' }, v.code ? h('button', { cls: 'btn ghost', click: function () { B.copy(v.code); toast('Αντιγράφηκε το ' + v.code + '. Βάλ’ το στο ταμείο.'); } }, ic('copy'), v.code) : null, B.web ? h('a', { cls: 'btn', href: /^https:\/\//.test(it.url) ? it.url : 'https://' + shop.host + '/', target: '_blank', rel: 'noopener noreferrer', click: function () { B.count('to-' + (window.SHOPS.some(function (x) { return x.id === shop.id; }) ? shop.id : 'other')); } }, ic('out'), 'Άνοιγμα στο κατάστημα') : h('button', { cls: 'btn', click: function () { B.open(it.url); } }, ic('out'), 'Άνοιγμα στο κατάστημα'))];
+    h('div', { cls: 'act' }, v.code ? h('button', { cls: 'btn ghost', click: function () { B.copy(v.code); toast('Αντιγράφηκε το ' + v.code + '. Βάλ’ το στο ταμείο.'); } }, ic('copy'), v.code) : null, B.web ? h('a', { cls: 'btn', href: /^https:\/\//.test(it.url) ? it.url : 'https://' + shop.host + '/', target: '_blank', rel: 'noopener noreferrer', click: function () { B.count('katastima/' + shop.id, 'Πάτησαν προς ' + shop.name, 1); } }, ic('out'), 'Άνοιγμα στο κατάστημα') : h('button', { cls: 'btn', click: function () { B.open(it.url); } }, ic('out'), 'Άνοιγμα στο κατάστημα'))];
   var html = next.map(function (n) { return n.outerHTML; }).join(''); if (keep && ui.html === html && det.firstChild) return;
   var od = keep && det.querySelector('.dph'), nd = next.map(function (x) { return x.querySelector && x.querySelector('.dph'); }).filter(Boolean)[0]; if (od && nd && od.outerHTML === nd.outerHTML) nd.replaceWith(od);
   ui.html = html; det.replaceChildren.apply(det, next); det.querySelector('.dsc').scrollTop = top;
@@ -446,7 +446,7 @@ function sets() {
     h('section', { cls: 'grpbox', id: 'shops' }, h('h2', null, 'Καταστήματα που διαβάζω'), h('p', { cls: 'txt' }, 'Διαβάζω όλο τον κατάλογό τους. Όποια νέα μπαταρία ή μάρκα βάλουν, μπαίνει μόνη της στη λίστα με σήμα «Νέα». ' + (set.unv ? 'Κάθε μέρα ψάχνω και για νέα καταστήματα που στέλνουν στην Ελλάδα' : 'Κάθε φορά που ανοίγεις τη σελίδα διαβάζω τις σημερινές τιμές') + (set.unv && (st.lastFind || st.cloudFind) ? ', τελευταία φορά ' + ago(Math.max(st.lastFind || 0, st.cloudFind || 0)) : '') + '.'), line('Και όσα δεν έχουμε ελέγξει', 'Νέα καταστήματα που βρίσκει μόνη της η εφαρμογή. Μπαίνουν στο τέλος, με προειδοποίηση.', sw(set.unv, 'Και όσα δεν έχουμε ελέγξει', function (v) { put('unv', v); setsLive(); if (v) refresh('open', 'open'); })), shopBox),
     B.web ? null : h('section', { cls: 'grpbox' }, h('h2', null, 'Πρόσθεσε κατάστημα'), h('p', { cls: 'txt' }, 'Βρήκες κάποιο που δεν υπάρχει εδώ; Γράψε τη διεύθυνσή του και θα δοκιμάσω να το διαβάσω.'), h('form', { cls: 'addf', on: { submit: function (e) { e.preventDefault(); if (addB.disabled) return; addB.disabled = true; addB.textContent = 'Ψάχνω…'; E.probeShop(st, addr.value).then(function (r) { toast('Μπήκε το ' + r.shop.name + ' με ' + r.n + (r.n === 1 ? ' μπαταρία.' : ' μπαταρίες.'), 4000); addr.value = ''; save(); setsLive(); refresh('open', true); }).catch(function (er) { toast(er.message, 5000); }).then(function () { addB.disabled = false; addB.textContent = 'Πρόσθεσε'; }); } } }, addr, addB)),
     h('section', { cls: 'grpbox' }, h('h2', null, 'Σε αναμονή'), h('p', { cls: 'txt' }, 'Αυτά δεν έχουν κάτι για εσένα τώρα. Τα ξαναελέγχω κάθε εβδομάδα και αν αρχίσουν να στέλνουν μπαίνουν μόνα τους: ' + cand.map(function (c) { return c.name; }).join(', ') + '.')),
-    h('p', { cls: 'lead small' }, (B.web ? '' : 'APK ' + (inf.version || '') + '. ') + 'Η εφαρμογή δεν αγοράζει τίποτα και δεν στέλνει πουθενά στοιχεία σου. Στα καταστήματα και στο Shopify δίνει μόνο χώρα και Τ.Κ., για να υπολογίσουν τα μεταφορικά.'));
+    h('p', { cls: 'lead small' }, (B.web ? '' : 'APK ' + (inf.version || '') + '. ') + 'Η εφαρμογή δεν αγοράζει τίποτα και δεν ζητά όνομα ή email. Στα καταστήματα και στο Shopify δίνει μόνο χώρα και Τ.Κ., για να υπολογίσουν τα μεταφορικά.'));
   setsUpd(); scr.set.scrollTop = y;
 }
 
@@ -505,9 +505,9 @@ if (B.web) {
 (function () { var top = CH.length ? CH[0].d + CH[0].t : ''; if (!top || st.chg === top) return; if (!boot.fresh) { var i = CH.findIndex(function (c) { return c.d + c.t === st.chg; }); ui.fresh = i < 0 ? CH.filter(function (c) { return c.d > String(st.chg || '').slice(0, 10); }).slice(0, 6) : CH.slice(0, i); } st.chg = top; })();
 /* Τη νύχτα της 31/12/2026 γράφτηκαν λάθος «ανέβηκε» όταν βρέθηκαν άγνωστα ως τότε μεταφορικά */
 if (!st.fix1) { st.log = (st.log || []).filter(function (e) { return !((e.k === 'rise' || e.k === 'drop') && /^blackoutsolar:/.test(e.id) && e.t < 1798680000000); }); st.fix1 = 1; }
-/* Πόσοι ανοίγουν τη σελίδα: μία φορά την ημέρα ο καθένας, και χωριστά όσοι έρχονται πρώτη φορά */
-function tally(last) { if (document.hidden) { document.addEventListener('visibilitychange', function () { tally(last); }, { once: true }); return; } if (boot.fresh) B.count('new'); if (E.day(last) !== E.day(E.now())) B.count('day'); }
-if (B.web) setTimeout(tally, 2500, Math.max(st.lastRefresh || 0, st.lastLive || 0));
+/* Ανώνυμα στατιστικά της σελίδας, μόνο στο web */
+function tally() { if (document.hidden) { document.addEventListener('visibilitychange', tally, { once: true }); return; } B.count('/', 'Άνοιξαν τη σελίδα'); if (boot.fresh) B.count('proti-fora', 'Ήρθαν πρώτη φορά', 1); }
+if (B.web) setTimeout(tally, 1500);
 if (!boot.fresh) firstLog(); shell(); theme(!!B.isDark()); draw(); if (boot.fresh) save(true); refresh('open'); B.booted();
 if (B.web && location.hash.length > 1) { try { var hid = decodeURIComponent(location.hash.slice(1)); history.replaceState(null, '', location.pathname + location.search); openDetail(hid); } catch (e) { } }
 setTimeout(checkUpd, 4000); setInterval(tick, 30000);

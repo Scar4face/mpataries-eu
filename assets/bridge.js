@@ -52,9 +52,15 @@ if (NV) {
     if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(function (r) { return r.showNotification(x.title, o); }).catch(plain); else plain();
   };
   B.reload = function () { location.reload(); };
-  /* Ανώνυμο μέτρημα: ζητά ένα μικρό αρχείο και τίποτε άλλο. Χωρίς cookies, και δεν γράφει τίποτα στη συσκευή εκτός αν το κλείσεις. */
-  B.own = function (v) { try { if (v === true) localStorage.setItem(KEY + '-own', '1'); if (v === false) localStorage.removeItem(KEY + '-own'); return localStorage.getItem(KEY + '-own') === '1'; } catch (e) { return false; } };
-  var sent = {}; B.count = function (n) { if (!C.count || sent[n] || B.own() || navigator.globalPrivacyControl) return; sent[n] = 1; try { fetch(C.count + n + '.txt', { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true }).catch(function () { }); } catch (e) { } };
+  /* Ανώνυμα στατιστικά, χωρίς cookies: άνοιγμα σελίδας, μπαταρίες που ανοίγουν, καταστήματα όπου πάνε. Με ?ego εξαιρείται η συσκευή. */
+  B.own = function (v) { try { if (v === true) localStorage.setItem(KEY + '-own', '1'); return localStorage.getItem(KEY + '-own') === '1'; } catch (e) { return false; } };
+  var sent = {}, from = document.referrer || (/[?&]fbclid=/.test(location.search) || /FBA[NV]/.test(navigator.userAgent) ? 'https://www.facebook.com/' : '');
+  if (/[?&]ego(&|$)/.test(location.search)) { B.own(true); history.replaceState(null, '', location.pathname + location.hash); }
+  B.count = function (p, t, ev) {
+    if (!C.count || sent[p] || B.own() || navigator.globalPrivacyControl) return; sent[p] = 1;
+    var q = { p: p, t: t, s: [screen.width, screen.height, window.devicePixelRatio || 1].join(), rnd: Math.random().toString(36).slice(2, 8) }; if (ev) q.e = 'true'; else if (from) q.r = from;
+    try { fetch(C.count + '?' + new URLSearchParams(q), { mode: 'no-cors', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true }).catch(function () { }); } catch (e) { }
+  };
   B.info = function () { return '{"version":"web"}'; };
   B.busy = B.schedule = B.appSettings = function () { };
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); B.prompt = e; if (window.App) window.App.canInstall(); });

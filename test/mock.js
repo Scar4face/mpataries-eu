@@ -37,7 +37,7 @@ module.exports=function(SEED,SHOPS){
         const off=D.reduce((t,d)=>t+d.amount,0);return ok({currency:x.sh.cur,discounts:{applied:D},totals:[{type:'subtotal',amount:Math.round(pr*100)}].concat(off?[{type:'discount',amount:-off}]:[],[{type:'total',amount:Math.round(pr*100)-off}])});}
       return X(400,'{}');
     }
-    if(h==='cdn.jsdelivr.net'&&/\/c\/[a-z-]+\.txt$/.test(u.pathname))return X(200,'1');
+    if(/goatcounter\.com$/.test(h)){(M.hits=M.hits||[]).push(Object.fromEntries(u.searchParams));return X(200,'')}
     if(h==='raw.githubusercontent.com'||h.endsWith('.github.io')){
       if(/state\.json$/.test(u.pathname))return M.cloud?X(200,JSON.stringify(M.cloud)):X(404,'404');
       if(M.update){const f=u.pathname.split('/').pop();if(M.update[f]!==undefined)return X(200,M.update[f]);}

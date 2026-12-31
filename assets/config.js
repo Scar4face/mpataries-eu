@@ -3,8 +3,8 @@ window.CONFIG = {
   site: 'https://scar4face.github.io/mpataries-eu/',
   data: 'https://raw.githubusercontent.com/Scar4face/mpataries-eu/data/state.json',
   data2: 'https://cdn.jsdelivr.net/gh/Scar4face/mpataries-eu@data/state.json',
-  /* Ανώνυμα στατιστικά της σελίδας */
-  count: 'https://cdn.jsdelivr.net/gh/Scar4face/mpataries-eu@main/c/',
+  /* Ανώνυμα στατιστικά της σελίδας, κενό = κλειστά */
+  count: 'https://mpataries.goatcounter.com/count',
   repo: 'https://github.com/Scar4face/mpataries-eu'
 };
 /* Τι άλλαξε σε κάθε ενημέρωση, νεότερα πρώτα. Εμφανίζεται μία φορά μετά την ενημέρωση και στις ρυθμίσεις. */
